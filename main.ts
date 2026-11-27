@@ -26,7 +26,15 @@ if (words.length < 1 || words.length > 5) {
 }
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), line + "\n");
+const outPath = join(outputDir, "entry.txt");
+writeFileSync(outPath, line + "\n");
+
+// Read back and verify the written file matches the line exactly.
+const written = readFileSync(outPath, "utf8").replace(/\n$/, "");
+if (written !== line) {
+  console.error("FAIL: entry.txt does not match one-line.txt");
+  process.exit(1);
+}
 
 console.log(line);
 console.log(`OK: ${line.length}/88 characters, ${words.length}/5 words, single line.`);
